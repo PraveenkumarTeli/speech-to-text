@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speech to Text · Hindi + English</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header><h1>🎙️ Speech to Text</h1><p>Speak in Hindi, English, or a mix of both (Hinglish)</p></header>
+
+  <main>
+    <section class="card">
+      <div class="row">
+        <label>Language
+          <select id="lang">
+            <option value="hi-IN" selected>Hindi + English mix (hi-IN)</option>
+            <option value="en-IN">English / Hinglish in Roman script (en-IN)</option>
+            <option value="kn-IN">Kannada (kn-IN)</option>
+            <option value="ta-IN">Tamil (ta-IN)</option>
+            <option value="te-IN">Telugu (te-IN)</option>
+          </select>
+        </label>
+        <button id="start" class="primary">Start</button>
+        <button id="stop" disabled>Stop</button>
+        <span id="status" class="status">Idle</span>
+      </div>
+      <div id="live" class="live" contenteditable="true" placeholder="Transcript appears here…"></div>
+      <div class="row">
+        <button id="save" class="primary">Save to history</button>
+        <button id="clear">Clear</button>
+      </div>
+      <p id="unsupported" class="warn" hidden>Your browser has no Web Speech API support. Please use Google Chrome or Edge.</p>
+    </section>
+
+    <section class="card">
+      <div class="row between">
+        <h2>Transcription history</h2>
+        <input id="search" type="search" placeholder="Search…">
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Text</th><th>Lang</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="muted" hidden>No transcriptions yet.</p>
+    </section>
+  </main>
+
+  <dialog id="editDlg">
+    <h3>Edit transcription</h3>
+    <textarea id="editText" rows="6"></textarea>
+    <div class="row end">
+      <button id="editCancel">Cancel</button>
+      <button id="editSave" class="primary">Update</button>
+    </div>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
