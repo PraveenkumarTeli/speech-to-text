@@ -1,8 +1,8 @@
 # Speech to Text (Hindi + English, Real-Time)
 
-A real-time Speech-to-Text web application built using Flask and MySQL. The application allows users to convert spoken Hindi and English into text using their microphone.
+A real-time Speech-to-Text web application built using Flask and MySQL. This application allows users to convert spoken Hindi and English into text using their microphone.
 
-The recognized words appear live on the screen, with interim results displayed in grey and final results displayed in black. Users can save transcripts to a MySQL database and manage them through a dashboard.
+Recognized words appear live on the screen, with interim results displayed in grey and final results displayed in black. Users can save transcripts to a MySQL database and manage their transcription history through a dashboard with CRUD operations.
 
 ## Live Demo
 
@@ -19,12 +19,14 @@ https://github.com/PraveenkumarTeli/speech-to-text
 - Real-time speech recognition
 - Hindi and English language support
 - Live interim and final transcription results
-- Save transcripts to MySQL database
+- Save transcripts to a MySQL database
+- View transcription history
 - Search saved transcripts
 - Create, read, update, and delete transcripts
 - REST API for transcription management
 - Responsive web interface
-- Supports Chrome and Edge browsers
+- Supports Chrome and Microsoft Edge
+- UTF-8 support for Hindi and Devanagari text
 
 ## Technology Stack
 
@@ -37,24 +39,53 @@ https://github.com/PraveenkumarTeli/speech-to-text
 
 ### Database
 - MySQL
-- UTF-8 (`utf8mb4`) support for Hindi and Devanagari text
+- `utf8mb4` character encoding
 
 ### Frontend
 - HTML
 - CSS
 - JavaScript
-- Web Speech API
+- Browser Web Speech API
+
+## Project Structure
+
+```text
+speech-to-text/
+│
+├── static/
+│   ├── css/
+│   ├── js/
+│   └── ...
+│
+├── templates/
+│   ├── home.html
+│   └── ...
+│
+├── app.py
+├── requirements.txt
+├── schema.sql
+├── .env.example
+├── .gitignore
+└── README.md
+```
 
 ## Run Locally
 
-### 1. Clone the repository
+Follow these steps to run the application on your computer.
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/PraveenkumarTeli/speech-to-text.git
+```
+
+Navigate to the project directory:
+
+```bash
 cd speech-to-text
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 **Windows:**
 
@@ -70,7 +101,7 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -86,9 +117,11 @@ Execute the database schema:
 mysql -u root -p < schema.sql
 ```
 
+Enter your MySQL password when prompted.
+
 The database and tables will be created according to the schema.
 
-### 5. Configure environment variables
+### 5. Configure Environment Variables
 
 Copy `.env.example` to `.env`.
 
@@ -104,7 +137,7 @@ copy .env.example .env
 cp .env.example .env
 ```
 
-Update the `DATABASE_URL` in the `.env` file with your MySQL credentials.
+Open the `.env` file and configure your database connection.
 
 Example:
 
@@ -112,11 +145,11 @@ Example:
 DATABASE_URL=mysql+pymysql://USER:PASSWORD@HOST:PORT/DB_NAME?charset=utf8mb4
 ```
 
-Replace the values with your actual database details.
+Replace the placeholder values with your actual MySQL database details.
 
-Do not upload your `.env` file or database credentials to GitHub.
+**Security:** Do not upload your `.env` file or database credentials to GitHub.
 
-### 6. Run the application
+### 6. Run the Application
 
 ```bash
 python app.py
@@ -126,17 +159,31 @@ Open the application in your browser:
 
 http://localhost:5000
 
-## API Endpoints
+## API Documentation
+
+The application provides REST API endpoints to manage transcription records.
+
+### API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/transcriptions?q=` | List and search transcripts |
+| GET | `/api/transcriptions` | List all transcripts |
+| GET | `/api/transcriptions?q=hello` | Search transcripts |
 | POST | `/api/transcriptions` | Create a transcript |
-| GET | `/api/transcriptions/:id` | Retrieve a transcript |
-| PUT | `/api/transcriptions/:id` | Update a transcript |
-| DELETE | `/api/transcriptions/:id` | Delete a transcript |
+| GET | `/api/transcriptions/<id>` | Retrieve a transcript |
+| PUT | `/api/transcriptions/<id>` | Update a transcript |
+| DELETE | `/api/transcriptions/<id>` | Delete a transcript |
 
-### Example POST Request
+### 1. Create a Transcript
+
+**Endpoint:**
+
+```http
+POST /api/transcriptions
+Content-Type: application/json
+```
+
+**Request Body:**
 
 ```json
 {
@@ -144,6 +191,70 @@ http://localhost:5000
   "language": "en-IN"
 }
 ```
+
+This request creates a new transcription record.
+
+### 2. List Transcripts
+
+**Endpoint:**
+
+```http
+GET /api/transcriptions
+```
+
+This endpoint retrieves the saved transcription records.
+
+### 3. Search Transcripts
+
+**Endpoint:**
+
+```http
+GET /api/transcriptions?q=hello
+```
+
+This endpoint searches for transcripts matching the provided query.
+
+### 4. Retrieve a Transcript
+
+**Endpoint:**
+
+```http
+GET /api/transcriptions/1
+```
+
+Replace `1` with the ID of the transcript you want to retrieve.
+
+### 5. Update a Transcript
+
+**Endpoint:**
+
+```http
+PUT /api/transcriptions/1
+Content-Type: application/json
+```
+
+**Request Body:**
+
+```json
+{
+  "text": "Updated transcript text.",
+  "language": "en-IN"
+}
+```
+
+This request updates the selected transcription record.
+
+### 6. Delete a Transcript
+
+**Endpoint:**
+
+```http
+DELETE /api/transcriptions/1
+```
+
+Replace `1` with the ID of the transcript you want to delete.
+
+**Note:** API request formats and response structures should match the implementation in `app.py`.
 
 ## Deployment
 
@@ -163,35 +274,80 @@ pip install -r requirements.txt
 gunicorn app:app
 ```
 
-Configure the `DATABASE_URL` environment variable in the Render dashboard with your MySQL database connection string.
+### Environment Variables
+
+Configure the following environment variable in the Render dashboard:
+
+```env
+DATABASE_URL=mysql+pymysql://USER:PASSWORD@HOST:PORT/DB_NAME?charset=utf8mb4
+```
+
+Replace the values with your remote MySQL database credentials.
 
 For a remote MySQL database, configure SSL according to your database provider's requirements.
 
-The deployed application uses HTTPS, which is required for microphone access.
+The deployed application uses HTTPS, which is required for microphone access in supported browsers.
 
 ## Language Support
 
-- `hi-IN` – Hindi speech recognition, including English words mixed into Hindi speech.
-- `en-IN` – Indian English speech recognition, suitable for English and Hinglish spoken in English.
+The application supports speech recognition using language settings available through the browser's Web Speech API.
+
+| Language Code | Description |
+|---|---|
+| `hi-IN` | Hindi speech recognition, including English words mixed into Hindi speech |
+| `en-IN` | Indian English speech recognition, suitable for English and Hinglish spoken in English |
+
+Recognition accuracy may vary depending on pronunciation, background noise, microphone quality, and the browser's speech recognition service.
 
 ## How It Works
 
-1. The user selects a language.
-2. The browser requests microphone permission.
-3. The Web Speech API recognizes speech.
-4. Interim and final transcription results are displayed.
-5. The user can save the transcript.
-6. Flask processes the request and stores the transcript in MySQL.
-7. The dashboard allows users to search, edit, and delete saved transcripts.
+1. The user opens the application.
+2. The user selects a language.
+3. The browser requests microphone permission.
+4. The Web Speech API recognizes the user's speech.
+5. Interim and final transcription results are displayed on the screen.
+6. The user can save the recognized text.
+7. Flask processes the request.
+8. The transcript is stored in the MySQL database.
+9. The dashboard displays saved transcription history.
+10. Users can search, edit, and delete saved transcripts.
 
 ## Limitations
 
 - Speech recognition requires an internet connection.
-- Chrome and Edge are recommended for better Web Speech API support.
+- Google Chrome and Microsoft Edge are recommended.
 - Microphone access requires HTTPS when deployed.
-- Recognition accuracy depends on pronunciation, background noise, and the browser's speech recognition service.
+- Recognition accuracy depends on pronunciation, background noise, and microphone quality.
 - Speech recognition is handled by the browser's Web Speech API and may use Google's speech recognition service.
 - The application may take some time to start after inactivity depending on the hosting plan.
+- Browser speech recognition availability and behavior may vary across browsers and devices.
+
+## Troubleshooting
+
+### Microphone Is Not Working
+
+- Check whether microphone permission is enabled in your browser.
+- Make sure the correct microphone is selected.
+- Use HTTPS for the deployed application.
+- Try Google Chrome or Microsoft Edge.
+
+### Speech Recognition Is Not Starting
+
+- Check your internet connection.
+- Make sure your browser supports the Web Speech API.
+- Refresh the application and allow microphone access.
+
+### Transcripts Are Not Saving
+
+- Verify that the MySQL database is running.
+- Check the `DATABASE_URL` environment variable.
+- Confirm that the database credentials are correct.
+- Check the application logs for database connection errors.
+
+### Hindi Text Is Displayed Incorrectly
+
+- Ensure the MySQL database uses `utf8mb4`.
+- Verify that the database and table character sets support Devanagari text.
 
 ## Future Enhancements
 
@@ -200,9 +356,10 @@ The deployed application uses HTTPS, which is required for microphone access.
 - Support additional languages
 - Improve transcript organization and filtering
 - Add timestamps to recognized speech
+- Add advanced transcription search
 
 ## Author
 
-Praveenkumar Teli
+**Praveenkumar Teli**
 
 Computer Science Engineering Student
