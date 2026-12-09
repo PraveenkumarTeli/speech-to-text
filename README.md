@@ -200,7 +200,14 @@ The deployed application uses HTTPS, which is required for microphone access.
 - Support additional languages
 - Improve transcript organization and filtering
 - Add timestamps to recognized speech
+  
+## Troubleshooting
 
+- If the microphone is not working, check browser microphone permissions.
+- Use HTTPS for the deployed application to enable microphone access.
+- If speech recognition does not start, try using Google Chrome or Microsoft Edge.
+- Make sure you have an active internet connection.
+- If transcripts are not saving, verify the MySQL database connection.
 ## Author
 
 Praveenkumar Teli
